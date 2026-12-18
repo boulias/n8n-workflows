@@ -1,16 +1,20 @@
+🇬🇧 English | 🇫🇷 [Français](README.fr.md)
+
 # n8n-workflows
 
-Automatisations n8n fiables et surveillées : chaque workflow prévient quand il tombe en panne.
+Reliable, monitored n8n automations: every workflow tells you when it breaks.
 
-Projets d'apprentissage documentés au fur et à mesure.
+Learning projects, documented step by step.
 
-## Les workflows
+## The workflows
 
-| Dossier | Rôle |
+| Folder | Purpose |
 |---|---|
-| [01 · Résumé des e-mails](01-resume-emails-gmail-gemini-telegram) | Gmail → résumé par Gemini → Telegram |
-| [02 · Alerte erreurs](02-alerte-erreurs-telegram) | Alerte 🚨 sur Telegram quand un workflow échoue |
-| [03 · Signe de vie](03-signe-de-vie-healthchecks) | Signal quotidien vers Healthchecks.io : alerte si n8n est arrêté |
-| [04 · E-mail témoin](04-email-temoin-smtp) | E-mail de test quotidien qui traverse toute la chaîne : alerte en cas de panne silencieuse |
+| [01 · Email summary](01-resume-emails-gmail-gemini-telegram) | Gmail → summary by Gemini → Telegram |
+| [02 · Error alert](02-alerte-erreurs-telegram) | 🚨 Telegram alert when a workflow fails |
+| [03 · Heartbeat](03-signe-de-vie-healthchecks) | Daily signal to Healthchecks.io: alert if n8n is down |
+| [04 · Synthetic test email](04-email-temoin-smtp) | Daily test email that runs through the whole chain: alert on silent failures |
 
-Chaque dossier contient le workflow (`workflow.json`, à importer dans n8n) et un README qui explique comment l'installer et le tester. Les valeurs personnelles (Chat ID, URL de ping, adresses e-mail) sont remplacées par des valeurs d'exemple.
+Each folder contains the workflow (`workflow.json`, to import into n8n) and a README explaining how to install and test it. Personal values (Chat ID, ping URL, email addresses) are replaced with placeholders.
+
+> The workflows themselves are in French: node names, Telegram messages and the AI prompt. Folder names keep their original French names.

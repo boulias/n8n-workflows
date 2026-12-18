@@ -1,69 +1,73 @@
-# Alerte erreurs : n8n → Telegram
+🇬🇧 English | 🇫🇷 [Français](README.fr.md)
 
-Un workflow n8n qui envoie une alerte sur Telegram dès qu'un autre workflow échoue en production. Un seul workflow d'alerte peut surveiller tous les autres.
+# Error alert: n8n → Telegram
 
-> Projet d'apprentissage, construit et testé en décembre 2026 sur n8n 2.x auto-hébergé (Docker, Windows).
+An n8n workflow that sends a Telegram alert as soon as another workflow fails in production. A single alert workflow can monitor all the others.
 
-## Le problème
+> Learning project, built and tested in December 2026 on self-hosted n8n 2.x (Docker, Windows).
 
-Un workflow en production tourne sans que personne ne le regarde. Quand une étape échoue (une IA indisponible, un service qui refuse la connexion…), l'erreur reste enfouie dans l'onglet *Executions* et personne n'est prévenu.
+## The problem
 
-## Ce que fait le workflow
+A production workflow runs with nobody watching it. When a step fails (an AI service unavailable, a service refusing the connection…), the error stays buried in the *Executions* tab and nobody is told.
+
+## What the workflow does
 
 ```mermaid
 flowchart LR
-    A[Un workflow surveillé<br/>échoue] --> B[Quand un workflow échoue<br/>Error Trigger]
+    A[A monitored workflow<br/>fails] --> B[Quand un workflow échoue<br/>Error Trigger]
     B --> C[Alerter sur Telegram]
 ```
 
-1. Chaque workflow surveillé désigne `Alerte erreurs` dans ses réglages.
-2. Quand une de ses exécutions de production échoue, n8n lance automatiquement ce workflow et lui transmet un rapport d'erreur.
-3. Le message arrive sur Telegram :
+1. Each monitored workflow selects `Alerte erreurs` ("Error alert") in its settings.
+2. When one of its production executions fails, n8n automatically runs this workflow and passes it an error report.
+3. The message arrives on Telegram (in French):
 
 ```
 🚨 Échec du workflow : Résumé des e-mails
 Étape en échec : Résumer avec Gemini
-Erreur : (message d'erreur, limité à 600 caractères)
-Détails : (lien vers l'exécution dans n8n)
+Erreur : (error message, limited to 600 characters)
+Détails : (link to the execution in n8n)
 ```
 
-Le message gère les deux formes du rapport d'erreur de n8n :
-- erreur dans une étape après le déclencheur → bloc `execution` (étape, message, lien) ;
-- erreur dans le **déclencheur lui-même** (par exemple IMAP) → bloc `trigger`, sans étape ni lien.
+That is: failed workflow, failed step, error, details.
 
-## Les nœuds
+The message handles both shapes of n8n's error report:
+- error in a step after the trigger → `execution` block (step, message, link);
+- error in the **trigger itself** (for example IMAP) → `trigger` block, with no step and no link.
 
-| Nom du nœud | Type n8n | Rôle |
+## The nodes
+
+| Node name | n8n type | Role |
 |---|---|---|
-| Quand un workflow échoue | Error Trigger | Reçoit le rapport d'erreur |
-| Alerter sur Telegram | Telegram (Send a text message) | Envoie l'alerte 🚨 |
+| Quand un workflow échoue ("When a workflow fails") | Error Trigger | Receives the error report |
+| Alerter sur Telegram ("Alert on Telegram") | Telegram (Send a text message) | Sends the 🚨 alert |
 
-## Prérequis
+## Requirements
 
-- n8n (auto-hébergé ou cloud)
-- Un bot Telegram (créé avec @BotFather) et votre Chat ID
+- n8n (self-hosted or cloud)
+- A Telegram bot (created with @BotFather) and your Chat ID
 
 ## Installation
 
-1. Dans n8n : nouveau workflow → **⋮ → Import from File** → `workflow.json`.
-2. Créez votre credential Telegram (token donné par @BotFather).
-3. Remplacez `VOTRE_CHAT_ID` dans le nœud *Alerter sur Telegram*.
-4. Enregistrez puis **publiez** le workflow.
-5. Dans chaque workflow à surveiller : **⋮ → Settings → Error Workflow** → `Alerte erreurs` → Save, puis **republiez-le**.
+1. In n8n: new workflow → **⋮ → Import from File** → `workflow.json`.
+2. Create your Telegram credential (token given by @BotFather).
+3. Replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Alerter sur Telegram* node.
+4. Save, then **publish** the workflow.
+5. In each workflow to monitor: **⋮ → Settings → Error Workflow** → `Alerte erreurs` → Save, then **republish it**.
 
 ## Tests
 
-- **Mise en forme** : *Execute step* sur le déclencheur (n8n fournit des données d'exemple), puis *Execute step* sur le nœud Telegram.
-- **Test réel** : dans un workflow de test surveillé, provoquez une erreur (par exemple un modèle d'IA qui n'existe pas), publiez-le et déclenchez-le en production. L'alerte 🚨 doit arriver. Remettez ensuite la bonne configuration.
+- **Formatting**: *Execute step* on the trigger (n8n provides sample data), then *Execute step* on the Telegram node.
+- **Real test**: in a monitored test workflow, cause an error (for example an AI model that does not exist), publish it and trigger it in production. The 🚨 alert must arrive. Then restore the correct configuration.
 
-## Points d'attention
+## Things to watch
 
-- En n8n 2.x, **le workflow d'erreur doit être publié**. Sinon, il apparaît grisé (⚠) dans les réglages et ne se déclenche jamais.
-- Il ne réagit qu'aux **exécutions de production**, pas aux tests manuels dans l'éditeur.
-- Si l'alerte elle-même échoue (Telegram injoignable), rien ne se passe : c'est voulu, pour éviter les boucles.
-- Le lien « Détails » pointe vers l'adresse de votre n8n (par exemple `localhost:5678`) : il ne s'ouvre que là où n8n est accessible.
-- Une erreur ne se voit que si quelque chose s'exécute. Pour un n8n arrêté ou une panne silencieuse, voir [Signe de vie](../03-signe-de-vie-healthchecks) et [E-mail témoin](../04-email-temoin-smtp).
+- In n8n 2.x, **the error workflow must be published**. Otherwise it appears greyed out (⚠) in the settings and never runs.
+- It only reacts to **production executions**, not to manual tests in the editor.
+- If the alert itself fails (Telegram unreachable), nothing happens: this is intentional, to avoid loops.
+- The "Détails" link points to your n8n address (for example `localhost:5678`): it only opens where n8n is reachable.
+- An error is only visible if something runs. For a stopped n8n or a silent failure, see [Heartbeat](../03-signe-de-vie-healthchecks) and [Synthetic test email](../04-email-temoin-smtp).
 
-## Auteur
+## Author
 
-B. Oulias, ancien ingénieur support technique chez Dell Technologies, aujourd'hui spécialisé dans les automatisations n8n fiables et surveillées.
+B. Oulias, former technical support engineer at Dell Technologies, now specializing in reliable, monitored n8n automations.

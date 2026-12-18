@@ -1,78 +1,80 @@
-# E-mail témoin : test quotidien de toute la chaîne
+🇬🇧 English | 🇫🇷 [Français](README.fr.md)
 
-Un workflow n8n qui s'envoie chaque jour un e-mail de test. Ce « client témoin » traverse toute la chaîne du workflow [Résumé des e-mails](../01-resume-emails-gmail-gemini-telegram) : si le traitement est en panne, même sans aucun message d'erreur, Healthchecks.io prévient.
+# Synthetic test email: daily test of the whole chain
 
-> Projet d'apprentissage, construit et testé en décembre 2026 sur n8n 2.x auto-hébergé (Docker, Windows).
+An n8n workflow that sends itself a test email every day. This "test customer" runs through the whole chain of the [Email summary](../01-resume-emails-gmail-gemini-telegram) workflow: if processing is broken, even without any error message, Healthchecks.io raises an alert.
 
-## Le problème
+> Learning project, built and tested in December 2026 on self-hosted n8n 2.x (Docker, Windows).
 
-Certaines pannes sont **silencieuses** : un workflow dépublié par oubli, un filtre Gmail cassé, une connexion IMAP bloquée. Rien ne plante, donc aucune alerte d'erreur ne part, et n8n continue de tourner. Il faut un test qui vérifie que **le traitement** fonctionne vraiment. C'est le principe de la *surveillance synthétique*.
+## The problem
 
-## Ce que fait le workflow
+Some failures are **silent**: a workflow unpublished by mistake, a broken Gmail filter, a stuck IMAP connection. Nothing crashes, so no error alert is sent, and n8n keeps running. You need a test that checks that **processing** really works. This is the principle of *synthetic monitoring*.
+
+## What the workflow does
 
 ```mermaid
 flowchart LR
     A[Chaque jour à 10 h 15<br/>Schedule Trigger] --> B[Envoyer le témoin<br/>Send Email SMTP]
-    B --> C[Gmail<br/>filtre TEST-N8N]
-    C --> D[Résumé des e-mails<br/>IMAP → Gemini → Telegram]
-    D --> E[Ping Healthchecks<br/>check n8n - Résumé e-mails]
+    B --> C[Gmail<br/>filter TEST-N8N]
+    C --> D[Email summary<br/>IMAP → Gemini → Telegram]
+    D --> E[Ping Healthchecks<br/>check n8n - Email summary]
 ```
 
-1. Chaque jour à 10 h 15, n8n envoie un e-mail à sa propre adresse Gmail, avec l'objet `TEST-N8N témoin du jj/mm/aaaa`.
-2. Un filtre Gmail lui applique le libellé surveillé par *Résumé des e-mails*.
-3. Le témoin est résumé par Gemini et le résumé 📩 arrive sur Telegram, comme un vrai e-mail.
-4. Le ping placé à la fin de *Résumé des e-mails* ne part que si tout a fonctionné. S'il manque, Healthchecks alerte.
+1. Every day at 10:15 am, n8n sends an email to its own Gmail address, with the subject `TEST-N8N témoin du dd/mm/yyyy` ("test email of…").
+2. A Gmail filter applies the label watched by the *Email summary* workflow.
+3. The test email is summarized by Gemini and the 📩 summary arrives on Telegram, like a real email.
+4. The ping at the end of *Email summary* is only sent if everything worked. If it is missing, Healthchecks alerts.
 
-La date dans l'objet empêche Gmail de regrouper les témoins dans une seule conversation.
+The date in the subject stops Gmail from grouping the test emails into a single conversation.
 
-## Les nœuds
+## The nodes
 
-| Nom du nœud | Type n8n | Rôle |
+| Node name | n8n type | Role |
 |---|---|---|
-| Chaque jour à 10 h 15 | Schedule Trigger | Lance l'envoi une fois par jour |
-| Envoyer le témoin | Send Email (SMTP) | Envoie l'e-mail témoin |
+| Chaque jour à 10 h 15 ("Every day at 10:15 am") | Schedule Trigger | Sends the test once a day |
+| Envoyer le témoin ("Send the test email") | Send Email (SMTP) | Sends the test email |
 
-L'heure est décalée de 15 minutes par rapport à [Signe de vie](../03-signe-de-vie-healthchecks) pour que les deux messages n'arrivent pas en même temps.
+The time is 15 minutes after the [Heartbeat](../03-signe-de-vie-healthchecks) so that the two messages do not arrive at the same time.
 
-## Prérequis
+## Requirements
 
-- Le workflow [Résumé des e-mails](../01-resume-emails-gmail-gemini-telegram), publié, avec son nœud *Ping Healthchecks*
-- Un compte Gmail avec un **mot de passe d'application** (le même que pour l'IMAP)
-- Un compte Healthchecks.io (offre gratuite)
+- The [Email summary](../01-resume-emails-gmail-gemini-telegram) workflow, published, with its *Ping Healthchecks* node
+- A Gmail account with an **app password** (the same as for IMAP)
+- A Healthchecks.io account (free plan)
 
 ## Installation
 
-**Côté Gmail**
-- Ajoutez un filtre : objet contenant `TEST-N8N` → appliquer le libellé `N8N-RESUME`.
+**In Gmail**
+- Add a filter: subject contains `TEST-N8N` → apply the `N8N-RESUME` label.
 
-**Côté Healthchecks.io**
-- Créez un check `n8n - Résumé e-mails` (Period `1 day`, Grace `1 hour`), avec l'intégration Telegram activée.
-- Mettez son URL de ping dans le nœud *Ping Healthchecks* de *Résumé des e-mails*. Cette URL est **différente** de celle de *Signe de vie*.
+**On Healthchecks.io**
+- Create a check `n8n - Email summary` (Period `1 day`, Grace `1 hour`), with the Telegram integration enabled.
+- Put its ping URL in the *Ping Healthchecks* node of *Email summary*. This URL is **different** from the Heartbeat one.
 
-**Côté n8n**
-1. Nouveau workflow → **⋮ → Import from File** → `workflow.json`.
-2. Créez un credential SMTP : votre adresse Gmail, le mot de passe d'application, hôte `smtp.gmail.com`, port `465`, SSL/TLS activé.
-3. Remplacez `vous@example.com` par votre adresse Gmail dans *From Email* et *To Email*.
-4. **⋮ → Settings** :
-   - **Timezone** : votre fuseau horaire. Le fichier ne fixe pas de fuseau : sans réglage, n8n utilise celui du serveur (`GENERIC_TIMEZONE`) ;
-   - **Error Workflow** : choisissez votre workflow d'alerte (voir [Alerte erreurs](../02-alerte-erreurs-telegram)). Le lien enregistré dans le fichier pointe vers l'instance d'origine et doit être refait.
-5. Enregistrez puis **publiez** le workflow.
+**In n8n**
+1. New workflow → **⋮ → Import from File** → `workflow.json`.
+2. Create an SMTP credential: your Gmail address, the app password, host `smtp.gmail.com`, port `465`, SSL/TLS enabled.
+3. Replace `vous@example.com` with your Gmail address in *From Email* and *To Email*.
+4. **⋮ → Settings**:
+   - **Timezone**: your time zone. The file does not set one: without it, n8n uses the server's time zone (`GENERIC_TIMEZONE`);
+   - **Error Workflow**: select your alert workflow (see [Error alert](../02-alerte-erreurs-telegram)). The link saved in the file points to the original instance and must be set again.
+5. Save, then **publish** the workflow.
 
-## Test (contre-épreuve)
+## Test (counter-test)
 
-1. Dépubliez *Résumé des e-mails* pour simuler un oubli.
-2. Exécutez *E-mail témoin* : aucun 📩, aucune alerte d'erreur, le dernier ping ne bouge pas.
-3. Dans Healthchecks, réglez temporairement le check sur `1 minute` / `1 minute` : il passe `Down` et l'alerte arrive.
-4. Republiez *Résumé des e-mails* : le témoin est traité, 📩 arrive et le check repasse `Up`.
-5. Remettez `1 day` / `1 hour`.
+1. Unpublish *Email summary* to simulate an oversight.
+2. Run *Synthetic test email*: no 📩, no error alert, the last ping does not change.
+3. In Healthchecks, temporarily set the check to `1 minute` / `1 minute`: it goes `Down` and the alert arrives.
+4. Republish *Email summary*: the test email is processed, 📩 arrives and the check goes back `Up`.
+5. Set it back to `1 day` / `1 hour`.
 
-## Points d'attention
+## Things to watch
 
-- Les témoins restent **non lus** dans Gmail et seraient résumés à nouveau au redémarrage de n8n. Faites régulièrement le ménage : recherche Gmail `subject:TEST-N8N` → tout sélectionner → supprimer.
-- Le témoin ne teste que le filtre `TEST-N8N` : une erreur dans le filtre des vrais expéditeurs ne serait pas détectée.
-- Si un nœud est désactivé par erreur dans *Résumé des e-mails*, les données passent sans rien faire et le ping part quand même : ce cas n'est pas détecté.
-- Le Schedule Trigger ne rattrape pas un déclenchement manqué : si le PC est éteint à 10 h 15, l'alerte du lendemain est normale.
+- Test emails stay **unread** in Gmail and would be summarized again when n8n restarts. Clean up regularly: Gmail search `subject:TEST-N8N` → select all → delete.
+- The test only checks the `TEST-N8N` filter: an error in the filter for real senders would not be detected.
+- If a node is disabled by mistake in *Email summary*, data passes through without doing anything and the ping is still sent: this case is not detected.
+- The Schedule Trigger does not catch up on a missed run: if the PC is off at 10:15 am, the next day's alert is normal.
 
-## Auteur
+## Author
 
-B. Oulias, ancien ingénieur support technique chez Dell Technologies, aujourd'hui spécialisé dans les automatisations n8n fiables et surveillées.
+B. Oulias, former technical support engineer at Dell Technologies, now specializing in reliable, monitored n8n automations.

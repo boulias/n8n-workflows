@@ -1,70 +1,72 @@
-# Signe de vie : n8n → Healthchecks.io
+🇬🇧 English | 🇫🇷 [Français](README.fr.md)
 
-Un workflow n8n qui envoie chaque jour un signal à un surveillant externe, Healthchecks.io. C'est **l'absence** de signal qui déclenche l'alerte : on est prévenu même si n8n ou le PC est arrêté.
+# Heartbeat: n8n → Healthchecks.io
 
-> Projet d'apprentissage, construit et testé en décembre 2026 sur n8n 2.x auto-hébergé (Docker, Windows).
+An n8n workflow that sends a daily signal to an external monitor, Healthchecks.io. It is the **absence** of the signal that triggers the alert: you are warned even if n8n or the PC is down.
 
-## Le problème
+> Learning project, built and tested in December 2026 on self-hosted n8n 2.x (Docker, Windows).
 
-Un n8n arrêté ne peut pas prévenir qu'il est arrêté. Une alerte d'erreur réagit au **bruit** (un plantage) ; il faut aussi quelque chose qui réagisse au **silence**. C'est le principe du *heartbeat*, ou *dead man's switch*.
+## The problem
 
-## Ce que fait le workflow
+A stopped n8n cannot tell you that it has stopped. An error alert reacts to **noise** (a crash); you also need something that reacts to **silence**. This is the principle of a *heartbeat*, or *dead man's switch*.
+
+## What the workflow does
 
 ```mermaid
 flowchart LR
     A[Chaque jour à 10 h<br/>Schedule Trigger] --> B[Ping Healthchecks<br/>HTTP Request]
     B --> C[Confirmer sur Telegram]
-    B -. si le ping manque .-> D[Healthchecks.io<br/>alerte sur Telegram]
+    B -. if the ping is missing .-> D[Healthchecks.io<br/>alert on Telegram]
 ```
 
-1. Chaque jour à 10 h, n8n appelle l'URL de ping de Healthchecks.io.
-2. Un message `✅ n8n est en marche` (avec la date et l'heure) arrive sur Telegram. Ce message est facultatif ; seul le ping compte.
-3. Si Healthchecks ne reçoit pas le ping dans les temps, il envoie lui-même une alerte, par e-mail et sur Telegram.
+1. Every day at 10 am, n8n calls the Healthchecks.io ping URL.
+2. A `✅ n8n est en marche` ("n8n is running") message, with the date and time, is sent to Telegram. This message is optional; only the ping matters.
+3. If Healthchecks does not receive the ping in time, it sends an alert itself, by email and on Telegram.
 
-## Les nœuds
+## The nodes
 
-| Nom du nœud | Type n8n | Rôle |
+| Node name | n8n type | Role |
 |---|---|---|
-| Chaque jour à 10 h | Schedule Trigger | Lance le workflow une fois par jour |
-| Ping Healthchecks | HTTP Request (GET) | Envoie le signal de vie (Retry On Fail activé) |
-| Confirmer sur Telegram | Telegram (Send a text message) | Message ✅ facultatif |
+| Chaque jour à 10 h ("Every day at 10 am") | Schedule Trigger | Runs the workflow once a day |
+| Ping Healthchecks | HTTP Request (GET) | Sends the heartbeat (Retry On Fail enabled) |
+| Confirmer sur Telegram ("Confirm on Telegram") | Telegram (Send a text message) | Optional ✅ message |
 
-## Prérequis
+## Requirements
 
-- n8n (auto-hébergé ou cloud)
-- Un compte Healthchecks.io (offre gratuite)
-- Un bot Telegram (créé avec @BotFather) et votre Chat ID
+- n8n (self-hosted or cloud)
+- A Healthchecks.io account (free plan)
+- A Telegram bot (created with @BotFather) and your Chat ID
 
 ## Installation
 
-**Côté Healthchecks.io**
-1. Créez un check, par exemple `n8n - Signe de vie`.
-2. Réglez son planning : **Period `1 day`**, **Grace Time `1 hour`**.
-3. Ajoutez l'intégration Telegram du projet (onglet *Integrations*) et vérifiez qu'elle est activée sur le check.
-4. Copiez l'URL de ping du check. Elle est **secrète** : quiconque la possède peut faire croire que n8n tourne.
+**On Healthchecks.io**
+1. Create a check, for example `n8n - Heartbeat`.
+2. Set its schedule: **Period `1 day`**, **Grace Time `1 hour`**.
+3. Add the project's Telegram integration (*Integrations* tab) and check that it is enabled on the check.
+4. Copy the check's ping URL. It is **secret**: anyone who has it can make it look like n8n is running.
 
-**Côté n8n**
-1. Nouveau workflow → **⋮ → Import from File** → `workflow.json`.
-2. Remplacez `VOTRE-UUID-HEALTHCHECKS` dans le nœud *Ping Healthchecks* par votre URL de ping.
-3. Créez votre credential Telegram et remplacez `VOTRE_CHAT_ID` dans le nœud *Confirmer sur Telegram*.
-4. **⋮ → Settings** :
-   - **Timezone** : votre fuseau horaire. Le fichier ne fixe pas de fuseau : sans réglage, n8n utilise celui du serveur (`GENERIC_TIMEZONE`), qui est souvent UTC ou New York ;
-   - **Error Workflow** : choisissez votre workflow d'alerte (voir [Alerte erreurs](../02-alerte-erreurs-telegram)). Le lien enregistré dans le fichier pointe vers l'instance d'origine et doit être refait.
-5. Enregistrez puis **publiez** le workflow.
+**In n8n**
+1. New workflow → **⋮ → Import from File** → `workflow.json`.
+2. Replace `VOTRE-UUID-HEALTHCHECKS` ("your Healthchecks UUID") in the *Ping Healthchecks* node with your ping URL.
+3. Create your Telegram credential and replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Confirmer sur Telegram* node.
+4. **⋮ → Settings**:
+   - **Timezone**: your time zone. The file does not set one: without it, n8n uses the server's time zone (`GENERIC_TIMEZONE`), which is often UTC or New York;
+   - **Error Workflow**: select your alert workflow (see [Error alert](../02-alerte-erreurs-telegram)). The link saved in the file points to the original instance and must be set again.
+5. Save, then **publish** the workflow.
 
 ## Tests
 
-- **Panne simulée sans rien casser** : dans Healthchecks, mettez Period `1 minute` et Grace `1 minute`, envoyez un ping (le check passe `Up`), puis attendez : le check passe `Down` et l'alerte arrive. Remettez ensuite `1 day` / `1 hour`.
-- **Arrêt complet de n8n** : même réglage court, un ping, puis `docker stop n8n`. L'alerte doit arriver en 2 à 3 minutes. Relancez n8n et exécutez le workflow : le check repasse `Up`.
-- ⚠️ Ordre à respecter : **changer la période → pinguer → couper**. Un check qui passe `Down` au moment même où l'on change la période n'envoie pas toujours d'alerte.
+- **Simulated failure without breaking anything**: in Healthchecks, set Period `1 minute` and Grace `1 minute`, send a ping (the check goes `Up`), then wait: the check goes `Down` and the alert arrives. Then set it back to `1 day` / `1 hour`.
+- **n8n fully stopped**: same short settings, one ping, then `docker stop n8n`. The alert must arrive within 2 to 3 minutes. Restart n8n and run the workflow: the check goes back `Up`.
+- ⚠️ Keep this order: **change the period → ping → stop**. A check that goes `Down` at the very moment the period is changed does not always send an alert.
 
-## Points d'attention
+## Things to watch
 
-- Les deux horloges sont indépendantes : n8n décide **quand** le ping part, Healthchecks décide **quand** il l'attend. La période de Healthchecks doit correspondre à la fréquence des pings.
-- Le Schedule Trigger ne rattrape pas un déclenchement manqué : si le PC est éteint à 10 h, l'alerte « Down » est normale.
-- Pour un arrêt volontaire de n8n, mettez le check en **pause** dans Healthchecks.
-- Le heartbeat prouve que n8n **tourne**, pas que les autres workflows produisent un bon résultat. Pour ça, voir [E-mail témoin](../04-email-temoin-smtp).
+- The two clocks are independent: n8n decides **when** the ping is sent, Healthchecks decides **when** it expects it. The Healthchecks period must match the ping frequency.
+- The Schedule Trigger does not catch up on a missed run: if the PC is off at 10 am, a "Down" alert is normal.
+- For a planned n8n shutdown, **pause** the check in Healthchecks.
+- The heartbeat proves that n8n **is running**, not that other workflows produce a correct result. For that, see [Synthetic test email](../04-email-temoin-smtp).
 
-## Auteur
+## Author
 
-B. Oulias, ancien ingénieur support technique chez Dell Technologies, aujourd'hui spécialisé dans les automatisations n8n fiables et surveillées.
+B. Oulias, former technical support engineer at Dell Technologies, now specializing in reliable, monitored n8n automations.
