@@ -1,0 +1,108 @@
+{
+  "name": "Signe de vie",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://hc-ping.com/VOTRE-UUID-HEALTHCHECKS",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "66cf7685-7db0-48db-9d21-88f54651a33b",
+      "name": "Ping Healthchecks",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dd0d5b3b-ddc0-435a-8247-f345375ba6ea",
+      "name": "Chaque jour à 10 h",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "chatId": "VOTRE_CHAT_ID",
+        "text": "=✅ n8n est en marche\n{{ $now.toFormat(\"dd/MM/yyyy 'à' HH:mm\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3330a8dc-2ef7-40f9-965c-b1303678ee25",
+      "name": "Confirmer sur Telegram",
+      "webhookId": "0e8f561d-7ca7-40b9-985f-5dd61b7696c6",
+      "notesInFlow": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "LAT8btsDi2pRJxMz",
+          "name": "Telegram account"
+        }
+      },
+      "notes": "Send a text message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ping Healthchecks": {
+      "main": [
+        [
+          {
+            "node": "Confirmer sur Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chaque jour à 10 h": {
+      "main": [
+        [
+          {
+            "node": "Ping Healthchecks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "v8hbdzm6wN04bJY6",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "6c959a57-e618-4192-8ada-214f973e630b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
+  },
+  "nodeGroups": [],
+  "id": "voan3b6ofFuN9bHy",
+  "tags": []
+}

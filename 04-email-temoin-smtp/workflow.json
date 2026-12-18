@@ -1,0 +1,83 @@
+{
+  "name": "E-mail témoin",
+  "nodes": [
+    {
+      "parameters": {
+        "fromEmail": "vous@example.com",
+        "toEmail": "vous@example.com",
+        "subject": "=TEST-N8N témoin du {{ $now.toFormat('dd/MM/yyyy') }}",
+        "emailFormat": "text",
+        "text": "Ceci est un e-mail témoin envoyé automatiquement par n8n pour vérifier la chaîne Gmail → IMAP → Gemini → Telegram. Aucune action requise.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "54f7452a-3212-4b83-bab6-b611ad34b37e",
+      "name": "Envoyer le témoin",
+      "webhookId": "9e08103c-e56c-4a2c-94fe-c7724799d26a",
+      "credentials": {
+        "smtp": {
+          "id": "ZRM5GGL77r9y64BW",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "27fbeaa6-7e45-4b69-8256-d6e9746cd555",
+      "name": "Chaque jour à 10 h 15"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chaque jour à 10 h 15": {
+      "main": [
+        [
+          {
+            "node": "Envoyer le témoin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "v8hbdzm6wN04bJY6",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d9544963-4c04-49be-9e6c-bff4ee225817",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
+  },
+  "nodeGroups": [],
+  "id": "FpABJH0PsqX87aV6",
+  "tags": []
+}

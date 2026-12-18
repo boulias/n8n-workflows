@@ -1,0 +1,155 @@
+{
+  "name": "Résumé des e-mails",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "N8N-RESUME",
+        "postProcessAction": "nothing",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        -64
+      ],
+      "id": "5a038e8f-2c40-47a9-810d-02c0d9fe4a7a",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "gVNeiBnH8mCRo6jz",
+          "name": "IMAP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://hc-ping.com/VOTRE-UUID-HEALTHCHECKS",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        -64
+      ],
+      "id": "7e4f3e61-c3ee-4388-b490-73d212337a12",
+      "name": "Ping Healthchecks",
+      "executeOnce": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Résume cet e-mail en français, en 3 points maximum.\nTermine par une ligne \"Action requise :\" qui dit si je dois faire quelque chose, et avant quand.\nRéponds en texte brut, sans mise en forme Markdown.\nE-mail :\nDe : {{ $json.from }}\nObjet : {{ $json.subject }}\nContenu : {{ $json.textPlain }}\n"
+            },
+            {}
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "41997f01-054e-45fe-80db-6238d22ff677",
+      "name": "Résumer avec Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cNM6LESQrbScZPwd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "VOTRE_CHAT_ID",
+        "text": "=📩 {{ $('Email Trigger (IMAP)').item.json.subject }}\n{{ $json.content.parts.filter(p => p.text && !p.thought).map(p => p.text).join('\\n') }}\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -64
+      ],
+      "id": "cb5fad63-d804-4fc8-8d04-3720e53764d2",
+      "name": "Envoyer sur Telegram",
+      "webhookId": "39606b7d-ed39-4f52-b588-9a055d7ad132",
+      "credentials": {
+        "telegramApi": {
+          "id": "LAT8btsDi2pRJxMz",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Résumer avec Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Résumer avec Gemini": {
+      "main": [
+        [
+          {
+            "node": "Envoyer sur Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer sur Telegram": {
+      "main": [
+        [
+          {
+            "node": "Ping Healthchecks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "v8hbdzm6wN04bJY6"
+  },
+  "versionId": "1cb2e08d-038c-4a88-9593-79198feb4a4c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
+  },
+  "nodeGroups": [],
+  "id": "FCCNwxB9m26Ult4A",
+  "tags": []
+}

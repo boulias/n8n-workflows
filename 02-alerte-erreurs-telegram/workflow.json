@@ -1,0 +1,70 @@
+{
+  "name": "Alerte erreurs",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "728f1dae-bddb-44e2-8fb2-deadb9979a54",
+      "name": "Quand un workflow échoue",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "chatId": "VOTRE_CHAT_ID",
+        "text": "=🚨 Échec du workflow : {{ $json.workflow.name }}\nÉtape en échec : {{ $json.execution?.lastNodeExecuted ?? 'déclencheur (IMAP)' }}\nErreur : {{ ($json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'message indisponible').slice(0, 600) }}\nDétails : {{ $json.execution?.url ?? 'voir l’onglet Executions' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bdb8b06b-f7a3-44b6-9e9f-47536daae27e",
+      "name": "Alerter sur Telegram",
+      "webhookId": "c416f1e5-ba87-42d3-9dd2-7757158f526e",
+      "notesInFlow": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "LAT8btsDi2pRJxMz",
+          "name": "Telegram account"
+        }
+      },
+      "notes": "Send a text message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Quand un workflow échoue": {
+      "main": [
+        [
+          {
+            "node": "Alerter sur Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "57e7a187-1258-4173-acbd-aa1e93a084b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
+  },
+  "nodeGroups": [],
+  "id": "v8hbdzm6wN04bJY6",
+  "tags": []
+}
