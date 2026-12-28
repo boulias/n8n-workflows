@@ -54,17 +54,10 @@
       ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "57e7a187-1258-4173-acbd-aa1e93a084b9",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
-  },
   "nodeGroups": [],
-  "id": "v8hbdzm6wN04bJY6",
-  "tags": []
+  "id": "v8hbdzm6wN04bJY6"
 }

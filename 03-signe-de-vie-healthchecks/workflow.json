@@ -88,7 +88,6 @@
       ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -97,12 +96,6 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "6c959a57-e618-4192-8ada-214f973e630b",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "b9a22108a06be5f2fc328fbd36ef08100c6b2f13f76249065fc466d234e2d6eb"
-  },
   "nodeGroups": [],
-  "id": "voan3b6ofFuN9bHy",
-  "tags": []
+  "id": "voan3b6ofFuN9bHy"
 }
