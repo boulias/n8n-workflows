@@ -1,33 +1,6 @@
 {
-  "name": "E-mail témoin",
+  "name": "Synthetic test email",
   "nodes": [
-    {
-      "parameters": {
-        "fromEmail": "vous@example.com",
-        "toEmail": "vous@example.com",
-        "subject": "=TEST-N8N témoin du {{ $now.toFormat('dd/MM/yyyy') }}",
-        "emailFormat": "text",
-        "text": "Ceci est un e-mail témoin envoyé automatiquement par n8n pour vérifier la chaîne Gmail → IMAP → Gemini → Telegram. Aucune action requise.",
-        "options": {
-          "appendAttribution": false
-        }
-      },
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
-      "position": [
-        224,
-        0
-      ],
-      "id": "54f7452a-3212-4b83-bab6-b611ad34b37e",
-      "name": "Envoyer le témoin",
-      "webhookId": "9e08103c-e56c-4a2c-94fe-c7724799d26a",
-      "credentials": {
-        "smtp": {
-          "id": "ZRM5GGL77r9y64BW",
-          "name": "SMTP account"
-        }
-      }
-    },
     {
       "parameters": {
         "rule": {
@@ -46,16 +19,43 @@
         0
       ],
       "id": "27fbeaa6-7e45-4b69-8256-d6e9746cd555",
-      "name": "Chaque jour à 10 h 15"
+      "name": "Every day at 10:15 am"
+    },
+    {
+      "parameters": {
+        "fromEmail": "vous@example.com",
+        "toEmail": "vous@example.com",
+        "subject": "=TEST-N8N témoin du {{ $now.toFormat('dd/MM/yyyy') }}",
+        "emailFormat": "text",
+        "text": "Ceci est un e-mail témoin envoyé automatiquement par n8n pour vérifier la chaîne Gmail → IMAP → Gemini → Telegram. Aucune action requise.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "54f7452a-3212-4b83-bab6-b611ad34b37e",
+      "name": "Send test email",
+      "webhookId": "9e08103c-e56c-4a2c-94fe-c7724799d26a",
+      "credentials": {
+        "smtp": {
+          "id": "ZRM5GGL77r9y64BW",
+          "name": "SMTP account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "Chaque jour à 10 h 15": {
+    "Every day at 10:15 am": {
       "main": [
         [
           {
-            "node": "Envoyer le témoin",
+            "node": "Send test email",
             "type": "main",
             "index": 0
           }

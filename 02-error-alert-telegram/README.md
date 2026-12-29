@@ -14,17 +14,17 @@ A production workflow runs with nobody watching it. When a step fails (an AI ser
 
 ```mermaid
 flowchart LR
-    A[A monitored workflow<br/>fails] --> B[Quand un workflow échoue<br/>Error Trigger]
-    B --> C[Alerter sur Telegram]
+    A[A monitored workflow<br/>fails] --> B[When a workflow fails<br/>Error Trigger]
+    B --> C[Alert on Telegram]
 ```
 
-1. Each monitored workflow selects `Alerte erreurs` ("Error alert") in its settings.
+1. Each monitored workflow selects `Error alert` in its settings.
 2. When one of its production executions fails, n8n automatically runs this workflow and passes it an error report.
 3. The message arrives on Telegram (in French):
 
 ```
-🚨 Échec du workflow : Résumé des e-mails
-Étape en échec : Résumer avec Gemini
+🚨 Échec du workflow : Email summary
+Étape en échec : Summarize with Gemini
 Erreur : (error message, limited to 600 characters)
 Détails : (link to the execution in n8n)
 ```
@@ -39,8 +39,8 @@ The message handles both shapes of n8n's error report:
 
 | Node name | n8n type | Role |
 |---|---|---|
-| Quand un workflow échoue ("When a workflow fails") | Error Trigger | Receives the error report |
-| Alerter sur Telegram ("Alert on Telegram") | Telegram (Send a text message) | Sends the 🚨 alert |
+| When a workflow fails | Error Trigger | Receives the error report |
+| Alert on Telegram | Telegram (Send a text message) | Sends the 🚨 alert |
 
 ## Requirements
 
@@ -51,9 +51,9 @@ The message handles both shapes of n8n's error report:
 
 1. In n8n: new workflow → **⋮ → Import from File** → `workflow.json`.
 2. Create your Telegram credential (token given by @BotFather).
-3. Replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Alerter sur Telegram* node.
+3. Replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Alert on Telegram* node.
 4. Save, then **publish** the workflow.
-5. In each workflow to monitor: **⋮ → Settings → Error Workflow** → `Alerte erreurs` → Save, then **republish it**.
+5. In each workflow to monitor: **⋮ → Settings → Error Workflow** → `Error alert` → Save, then **republish it**.
 
 ## Tests
 
@@ -66,7 +66,7 @@ The message handles both shapes of n8n's error report:
 - It only reacts to **production executions**, not to manual tests in the editor.
 - If the alert itself fails (Telegram unreachable), nothing happens: this is intentional, to avoid loops.
 - The "Détails" link points to your n8n address (for example `localhost:5678`): it only opens where n8n is reachable.
-- An error is only visible if something runs. For a stopped n8n or a silent failure, see [Heartbeat](../03-signe-de-vie-healthchecks) and [Synthetic test email](../04-email-temoin-smtp).
+- An error is only visible if something runs. For a stopped n8n or a silent failure, see [Heartbeat](../03-heartbeat-healthchecks) and [Synthetic test email](../04-synthetic-test-email-smtp).
 
 ## Author
 

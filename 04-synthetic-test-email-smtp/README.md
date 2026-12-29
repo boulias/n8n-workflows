@@ -2,7 +2,7 @@
 
 # Synthetic test email: daily test of the whole chain
 
-An n8n workflow that sends itself a test email every day. This "test customer" runs through the whole chain of the [Email summary](../01-resume-emails-gmail-gemini-telegram) workflow: if processing is broken, even without any error message, Healthchecks.io raises an alert.
+An n8n workflow that sends itself a test email every day. This "test customer" runs through the whole chain of the [Email summary](../01-email-summary-gmail-gemini-telegram) workflow: if processing is broken, even without any error message, Healthchecks.io raises an alert.
 
 > Learning project, built and tested in December 2026 on self-hosted n8n 2.x (Docker, Windows).
 
@@ -14,7 +14,7 @@ Some failures are **silent**: a workflow unpublished by mistake, a broken Gmail 
 
 ```mermaid
 flowchart LR
-    A[Chaque jour à 10 h 15<br/>Schedule Trigger] --> B[Envoyer le témoin<br/>Send Email SMTP]
+    A[Every day at 10:15 am<br/>Schedule Trigger] --> B[Send test email<br/>Send Email SMTP]
     B --> C[Gmail<br/>filter TEST-N8N]
     C --> D[Email summary<br/>IMAP → Gemini → Telegram]
     D --> E[Ping Healthchecks<br/>check n8n - Email summary]
@@ -31,14 +31,14 @@ The date in the subject stops Gmail from grouping the test emails into a single 
 
 | Node name | n8n type | Role |
 |---|---|---|
-| Chaque jour à 10 h 15 ("Every day at 10:15 am") | Schedule Trigger | Sends the test once a day |
-| Envoyer le témoin ("Send the test email") | Send Email (SMTP) | Sends the test email |
+| Every day at 10:15 am | Schedule Trigger | Sends the test once a day |
+| Send test email | Send Email (SMTP) | Sends the test email |
 
-The time is 15 minutes after the [Heartbeat](../03-signe-de-vie-healthchecks) so that the two messages do not arrive at the same time.
+The time is 15 minutes after the [Heartbeat](../03-heartbeat-healthchecks) so that the two messages do not arrive at the same time.
 
 ## Requirements
 
-- The [Email summary](../01-resume-emails-gmail-gemini-telegram) workflow, published, with its *Ping Healthchecks* node
+- The [Email summary](../01-email-summary-gmail-gemini-telegram) workflow, published, with its *Ping Healthchecks* node
 - A Gmail account with an **app password** (the same as for IMAP)
 - A Healthchecks.io account (free plan)
 
@@ -57,7 +57,7 @@ The time is 15 minutes after the [Heartbeat](../03-signe-de-vie-healthchecks) so
 3. Replace `vous@example.com` with your Gmail address in *From Email* and *To Email*.
 4. **⋮ → Settings**:
    - **Timezone**: your time zone. The file does not set one: without it, n8n uses the server's time zone (`GENERIC_TIMEZONE`);
-   - **Error Workflow**: select your alert workflow (see [Error alert](../02-alerte-erreurs-telegram)). The link saved in the file points to the original instance and must be set again.
+   - **Error Workflow**: select your alert workflow (see [Error alert](../02-error-alert-telegram)). The link saved in the file points to the original instance and must be set again.
 5. Save, then **publish** the workflow.
 
 ## Test (counter-test)

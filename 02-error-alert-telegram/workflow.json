@@ -1,5 +1,5 @@
 {
-  "name": "Alerte erreurs",
+  "name": "Error alert",
   "nodes": [
     {
       "parameters": {},
@@ -10,7 +10,7 @@
         0
       ],
       "id": "728f1dae-bddb-44e2-8fb2-deadb9979a54",
-      "name": "Quand un workflow échoue",
+      "name": "When a workflow fails",
       "notesInFlow": false
     },
     {
@@ -28,7 +28,7 @@
         0
       ],
       "id": "bdb8b06b-f7a3-44b6-9e9f-47536daae27e",
-      "name": "Alerter sur Telegram",
+      "name": "Alert on Telegram",
       "webhookId": "c416f1e5-ba87-42d3-9dd2-7757158f526e",
       "notesInFlow": false,
       "credentials": {
@@ -42,11 +42,11 @@
   ],
   "pinData": {},
   "connections": {
-    "Quand un workflow échoue": {
+    "When a workflow fails": {
       "main": [
         [
           {
-            "node": "Alerter sur Telegram",
+            "node": "Alert on Telegram",
             "type": "main",
             "index": 0
           }

@@ -1,5 +1,5 @@
 {
-  "name": "Signe de vie",
+  "name": "Heartbeat",
   "nodes": [
     {
       "parameters": {
@@ -33,7 +33,7 @@
         0
       ],
       "id": "dd0d5b3b-ddc0-435a-8247-f345375ba6ea",
-      "name": "Chaque jour à 10 h",
+      "name": "Every day at 10 am",
       "notesInFlow": false
     },
     {
@@ -51,7 +51,7 @@
         0
       ],
       "id": "3330a8dc-2ef7-40f9-965c-b1303678ee25",
-      "name": "Confirmer sur Telegram",
+      "name": "Confirm on Telegram",
       "webhookId": "0e8f561d-7ca7-40b9-985f-5dd61b7696c6",
       "notesInFlow": false,
       "credentials": {
@@ -69,14 +69,14 @@
       "main": [
         [
           {
-            "node": "Confirmer sur Telegram",
+            "node": "Confirm on Telegram",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Chaque jour à 10 h": {
+    "Every day at 10 am": {
       "main": [
         [
           {

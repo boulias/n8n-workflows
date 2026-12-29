@@ -15,8 +15,8 @@ Certains e-mails demandent une réaction rapide, mais on ne peut pas surveiller 
 ```mermaid
 flowchart LR
     A[Gmail<br/>libellé N8N-RESUME] --> B[Email Trigger<br/>IMAP]
-    B --> C[Résumer avec Gemini]
-    C --> D[Envoyer sur Telegram]
+    B --> C[Summarize with Gemini]
+    C --> D[Send to Telegram]
     D --> E[Ping Healthchecks]
 ```
 
@@ -38,7 +38,7 @@ Ce workflow fait partie d'un ensemble pensé pour qu'**aucune panne ne passe ina
 
 Chaque surveillance a été validée par une **contre-épreuve** : on a provoqué la panne pour vérifier que l'alerte arrive.
 
-Les workflows de surveillance sont dans ce dépôt : [Alerte erreurs](../02-alerte-erreurs-telegram/README.fr.md), [Signe de vie](../03-signe-de-vie-healthchecks/README.fr.md) et [E-mail témoin](../04-email-temoin-smtp/README.fr.md).
+Les workflows de surveillance sont dans ce dépôt : [Alerte erreurs](../02-error-alert-telegram/README.fr.md), [Signe de vie](../03-heartbeat-healthchecks/README.fr.md) et [E-mail témoin](../04-synthetic-test-email-smtp/README.fr.md).
 
 ## Prérequis
 
@@ -53,7 +53,7 @@ Les workflows de surveillance sont dans ce dépôt : [Alerte erreurs](../02-aler
 1. Dans n8n : nouveau workflow → **⋮ → Import from File** → `workflow.json`.
 2. Créez vos propres credentials : IMAP (`imap.gmail.com`, port 993, SSL), Google Gemini, Telegram.
 3. Remplacez les valeurs d'exemple :
-   - `VOTRE_CHAT_ID` dans le nœud *Envoyer sur Telegram* ;
+   - `VOTRE_CHAT_ID` dans le nœud *Send to Telegram* ;
    - `VOTRE-UUID-HEALTHCHECKS` dans le nœud *Ping Healthchecks*.
 4. Dans Gmail : créez le libellé `N8N-RESUME` (casse exacte), un filtre qui l'applique, et cochez « Afficher dans IMAP ».
 5. Enregistrez puis **publiez** le workflow.

@@ -15,8 +15,8 @@ Some emails need a quick reaction, but nobody can watch their inbox all day. And
 ```mermaid
 flowchart LR
     A[Gmail<br/>label N8N-RESUME] --> B[Email Trigger<br/>IMAP]
-    B --> C[Résumer avec Gemini]
-    C --> D[Envoyer sur Telegram]
+    B --> C[Summarize with Gemini]
+    C --> D[Send to Telegram]
     D --> E[Ping Healthchecks]
 ```
 
@@ -26,7 +26,7 @@ flowchart LR
 4. The summary is sent to Telegram: `📩 subject + summary`.
 5. A ping is sent to Healthchecks.io **only if everything worked**.
 
-The node names are in French: *Résumer avec Gemini* = "Summarize with Gemini", *Envoyer sur Telegram* = "Send to Telegram". The prompt asks Gemini to answer in French; you can change the language in the node.
+The prompt is in French and asks Gemini to answer in French; you can change the language in the *Summarize with Gemini* node.
 
 ## Reliability
 
@@ -40,7 +40,7 @@ This workflow is part of a set designed so that **no failure goes unnoticed**:
 
 Each monitor was validated by a **counter-test**: the failure was triggered on purpose to check that the alert arrives.
 
-The monitoring workflows are in this repository: [Error alert](../02-alerte-erreurs-telegram), [Heartbeat](../03-signe-de-vie-healthchecks) and [Synthetic test email](../04-email-temoin-smtp).
+The monitoring workflows are in this repository: [Error alert](../02-error-alert-telegram), [Heartbeat](../03-heartbeat-healthchecks) and [Synthetic test email](../04-synthetic-test-email-smtp).
 
 ## Requirements
 
@@ -55,7 +55,7 @@ The monitoring workflows are in this repository: [Error alert](../02-alerte-erre
 1. In n8n: new workflow → **⋮ → Import from File** → `workflow.json`.
 2. Create your own credentials: IMAP (`imap.gmail.com`, port 993, SSL), Google Gemini, Telegram.
 3. Replace the placeholders:
-   - `VOTRE_CHAT_ID` ("your Chat ID") in the *Envoyer sur Telegram* node;
+   - `VOTRE_CHAT_ID` ("your Chat ID") in the *Send to Telegram* node;
    - `VOTRE-UUID-HEALTHCHECKS` ("your Healthchecks UUID") in the *Ping Healthchecks* node.
 4. In Gmail: create the `N8N-RESUME` label (exact case), a filter that applies it, and tick "Show in IMAP".
 5. Save, then **publish** the workflow.

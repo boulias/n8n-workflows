@@ -14,8 +14,8 @@ A stopped n8n cannot tell you that it has stopped. An error alert reacts to **no
 
 ```mermaid
 flowchart LR
-    A[Chaque jour à 10 h<br/>Schedule Trigger] --> B[Ping Healthchecks<br/>HTTP Request]
-    B --> C[Confirmer sur Telegram]
+    A[Every day at 10 am<br/>Schedule Trigger] --> B[Ping Healthchecks<br/>HTTP Request]
+    B --> C[Confirm on Telegram]
     B -. if the ping is missing .-> D[Healthchecks.io<br/>alert on Telegram]
 ```
 
@@ -27,9 +27,9 @@ flowchart LR
 
 | Node name | n8n type | Role |
 |---|---|---|
-| Chaque jour à 10 h ("Every day at 10 am") | Schedule Trigger | Runs the workflow once a day |
+| Every day at 10 am | Schedule Trigger | Runs the workflow once a day |
 | Ping Healthchecks | HTTP Request (GET) | Sends the heartbeat (Retry On Fail enabled) |
-| Confirmer sur Telegram ("Confirm on Telegram") | Telegram (Send a text message) | Optional ✅ message |
+| Confirm on Telegram | Telegram (Send a text message) | Optional ✅ message |
 
 ## Requirements
 
@@ -48,10 +48,10 @@ flowchart LR
 **In n8n**
 1. New workflow → **⋮ → Import from File** → `workflow.json`.
 2. Replace `VOTRE-UUID-HEALTHCHECKS` ("your Healthchecks UUID") in the *Ping Healthchecks* node with your ping URL.
-3. Create your Telegram credential and replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Confirmer sur Telegram* node.
+3. Create your Telegram credential and replace `VOTRE_CHAT_ID` ("your Chat ID") in the *Confirm on Telegram* node.
 4. **⋮ → Settings**:
    - **Timezone**: your time zone. The file does not set one: without it, n8n uses the server's time zone (`GENERIC_TIMEZONE`), which is often UTC or New York;
-   - **Error Workflow**: select your alert workflow (see [Error alert](../02-alerte-erreurs-telegram)). The link saved in the file points to the original instance and must be set again.
+   - **Error Workflow**: select your alert workflow (see [Error alert](../02-error-alert-telegram)). The link saved in the file points to the original instance and must be set again.
 5. Save, then **publish** the workflow.
 
 ## Tests
@@ -65,7 +65,7 @@ flowchart LR
 - The two clocks are independent: n8n decides **when** the ping is sent, Healthchecks decides **when** it expects it. The Healthchecks period must match the ping frequency.
 - The Schedule Trigger does not catch up on a missed run: if the PC is off at 10 am, a "Down" alert is normal.
 - For a planned n8n shutdown, **pause** the check in Healthchecks.
-- The heartbeat proves that n8n **is running**, not that other workflows produce a correct result. For that, see [Synthetic test email](../04-email-temoin-smtp).
+- The heartbeat proves that n8n **is running**, not that other workflows produce a correct result. For that, see [Synthetic test email](../04-synthetic-test-email-smtp).
 
 ## Author
 

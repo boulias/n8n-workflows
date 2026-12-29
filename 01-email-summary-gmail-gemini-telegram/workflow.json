@@ -1,5 +1,5 @@
 {
-  "name": "Résumé des e-mails",
+  "name": "Email summary",
   "nodes": [
     {
       "parameters": {
@@ -66,7 +66,7 @@
         -64
       ],
       "id": "41997f01-054e-45fe-80db-6238d22ff677",
-      "name": "Résumer avec Gemini",
+      "name": "Summarize with Gemini",
       "credentials": {
         "googlePalmApi": {
           "id": "cNM6LESQrbScZPwd",
@@ -89,7 +89,7 @@
         -64
       ],
       "id": "cb5fad63-d804-4fc8-8d04-3720e53764d2",
-      "name": "Envoyer sur Telegram",
+      "name": "Send to Telegram",
       "webhookId": "39606b7d-ed39-4f52-b588-9a055d7ad132",
       "credentials": {
         "telegramApi": {
@@ -105,25 +105,25 @@
       "main": [
         [
           {
-            "node": "Résumer avec Gemini",
+            "node": "Summarize with Gemini",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Résumer avec Gemini": {
+    "Summarize with Gemini": {
       "main": [
         [
           {
-            "node": "Envoyer sur Telegram",
+            "node": "Send to Telegram",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Envoyer sur Telegram": {
+    "Send to Telegram": {
       "main": [
         [
           {
