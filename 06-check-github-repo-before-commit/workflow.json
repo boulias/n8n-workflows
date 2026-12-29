@@ -1,0 +1,149 @@
+{
+  "name": "Check GitHub repo before commit",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        -160
+      ],
+      "id": "dad07286-883b-4b82-a868-624719640262",
+      "name": "Start check"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/brut/liste-noire.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -960,
+        -160
+      ],
+      "id": "791bb6a5-8f5c-4987-bab7-818151c81e3d",
+      "name": "Read blacklist"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -768,
+        -160
+      ],
+      "id": "6067f461-2b0b-4701-aa44-4954e5b233a8",
+      "name": "Extract blacklist"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/depot/**/*.{md,json,txt,yml,yaml}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -160
+      ],
+      "id": "908cad8c-c505-459f-a7f4-6a3c440f6c3a",
+      "name": "Read repo files"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        -160
+      ],
+      "id": "121ec8fa-13fc-4819-9006-aa1ed240e5fd",
+      "name": "Extract file texts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lignesNoires = $('Extract blacklist').first().json.data\n  .replace(/^\\uFEFF/, '')\n  .split(/\\r?\\n/)\n  .map(l => l.trim())\n  .filter(l => l && !l.startsWith('#'));\n\nconst interdits = lignesNoires.map((l, i) => {\n  const pos = l.indexOf('=');\n  const nom = pos > 0 ? l.slice(0, pos).trim() : `ligne ${i + 1}`;\n  const valeur = l.slice(pos + 1).trim().toLowerCase();\n  if (valeur.length < 4) {\n    throw new Error(`Liste noire : valeur vide ou trop courte pour « ${nom} »`);\n  }\n  return { nom, valeur };\n});\n\nif (interdits.length === 0) throw new Error('Liste noire vide : contrôle impossible');\n\nconst SUSPECTS = [\n  { nom: 'e-mail',           motif: /[\\w.+-]+@(?!example\\.com|users\\.noreply\\.github\\.com)[\\w-]+(\\.[\\w-]+)+/ },\n  { nom: 'URL Healthchecks', motif: /hc-ping\\.com\\/[0-9a-f]{8}-/i },\n  { nom: 'token Telegram',   motif: /\\d{8,12}:[\\w-]{30,}/ },\n  { nom: 'clé Google',       motif: /AIza[\\w-]{30,}/ },\n  { nom: 'clé n8n',          motif: /eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+/ },\n  { nom: 'jeton Bearer',     motif: /bearer\\s+[\\w.-]{15,}/i },\n  { nom: 'clé GitHub',       motif: /ghp_\\w{20,}|github_pat_\\w{20,}/ },\n];\n\nconst fichiers = $('Read repo files').all();\nconst textes = $input.all();\nconst problemes = [];\n\ntextes.forEach((item, i) => {\n  const { directory, fileName } = fichiers[i].binary.data;\n  const fichier = `${directory}/${fileName}`.replace('/files/depot/', '');\n  item.json.data.split(/\\r?\\n/).forEach((texte, n) => {\n    const minuscules = texte.toLowerCase();\n    for (const x of interdits) {\n      if (minuscules.includes(x.valeur)) problemes.push({ fichier, ligne: n + 1, trouve: x.nom });\n    }\n    for (const s of SUSPECTS) {\n      if (s.motif.test(texte)) problemes.push({ fichier, ligne: n + 1, trouve: s.nom });\n    }\n  });\n});\n\nif (problemes.length > 0) {\n  return problemes.map(p => ({ json: { resultat: '⛔ À CORRIGER', ...p } }));\n}\nreturn [{ json: { resultat: `✅ ${textes.length} fichiers contrôlés, rien trouvé` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -160
+      ],
+      "id": "48ded582-8361-4417-91b8-8c00408845d3",
+      "name": "Check repo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start check": {
+      "main": [
+        [
+          {
+            "node": "Read blacklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read blacklist": {
+      "main": [
+        [
+          {
+            "node": "Extract blacklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract blacklist": {
+      "main": [
+        [
+          {
+            "node": "Read repo files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read repo files": {
+      "main": [
+        [
+          {
+            "node": "Extract file texts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract file texts": {
+      "main": [
+        [
+          {
+            "node": "Check repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "id": "Zj5JQ3bGScWXCphw"
+}

@@ -1,0 +1,535 @@
+{
+  "name": "Prepare workflows for GitHub",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Préparer une publication GitHub",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Type de publication",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Nouveau workflow"
+                  },
+                  {
+                    "option": "Mise à jour"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -544,
+        80
+      ],
+      "id": "4273a2f1-0e49-47c0-831d-f3ee8c383632",
+      "name": "Publication form",
+      "webhookId": "9746acaf-2746-4601-b1b9-8b7238abcdd6"
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        80
+      ],
+      "id": "45e46835-517b-440d-b702-430875875761",
+      "name": "List workflows",
+      "credentials": {
+        "n8nApi": {
+          "id": "yleYDxDsh1zw024F",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const options = $input.all()\n  .map(item => item.json)\n  .filter(w => !w.isArchived)\n  .sort((a, b) => a.name.localeCompare(b.name, 'fr'))\n  .map(w => ({\n    option: `${w.name}${w.active ? '' : ' (non publié)'} [${w.id}]`\n  }));\n\nreturn [{\n  json: {\n    champs: [{\n      fieldLabel: 'Workflows à préparer',\n      fieldType: 'dropdown',\n      multiselect: true,\n      requiredField: true,\n      fieldOptions: { values: options }\n    }]\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "d39a4d7f-33e7-479c-a295-c0115d286552",
+      "name": "Build dropdown list"
+    },
+    {
+      "parameters": {
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify($json.champs) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        -80,
+        80
+      ],
+      "id": "f4c92f8a-93f1-49ce-ba3e-05852dcd3ad9",
+      "name": "Select workflows",
+      "webhookId": "fbf3151b-1426-4efd-9a83-38b0ba44c6d7"
+    },
+    {
+      "parameters": {
+        "jsCode": "const choix = [].concat($input.first().json['Workflows à préparer']);\n\nreturn choix.map(texte => ({\n  json: { id: texte.match(/\\[([^\\[\\]]+)\\]$/)[1] }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        80
+      ],
+      "id": "8a21dbf6-c977-4194-812b-7188e74f0458",
+      "name": "Split selection"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        240,
+        80
+      ],
+      "id": "57ca9699-edd7-4398-b430-16912e8e72b9",
+      "name": "Get workflow",
+      "credentials": {
+        "n8nApi": {
+          "id": "yleYDxDsh1zw024F",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "format": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        80
+      ],
+      "id": "673d4ff4-79fc-42ab-b33a-de1878fae659",
+      "name": "Convert to Json file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/files/brut/{{ $('Get workflow').item.json.name.replace(/[\\\\/:*?\"<>|]/g, '-') }} - {{ $now.toFormat('yyyy-MM-dd') }}.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        80
+      ],
+      "id": "534e9608-481e-4adf-a162-3a8d02235730",
+      "name": "Save raw backup"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lignes = $input.first().json.data\n  .replace(/^\\uFEFF/, '')\n  .split(/\\r?\\n/)\n  .map(l => l.trim())\n  .filter(l => l && !l.startsWith('#'));\n\nconst interdits = lignes.map((l, i) => {\n  const pos = l.indexOf('=');\n  const nom = pos > 0 ? l.slice(0, pos).trim() : `ligne ${i + 1}`;\n  const valeur = l.slice(pos + 1).trim();\n  if (valeur.length < 4) {\n    throw new Error(`Liste noire : valeur vide ou trop courte pour « ${nom} »`);\n  }\n  return { nom, valeur: JSON.stringify(valeur).slice(1, -1).toLowerCase() };\n});\n\nif (interdits.length === 0) throw new Error('Liste noire vide : contrôle impossible');\n\nconst SUSPECTS = [\n  { nom: 'jeton Bearer', motif: /bearer\\s+[\\w.-]{15,}/i },\n  { nom: 'clé GitHub',   motif: /ghp_\\w{20,}|github_pat_\\w{20,}/ },\n  { nom: 'clé API sk-',  motif: /\\bsk-[\\w-]{20,}/ },\n];\n\nconst copies = $('Clean workflow').all();\nconst problemes = [];\n\nfor (const item of copies) {\n  const texte = JSON.stringify(item.json.propre);\n  const minuscules = texte.toLowerCase();\n  for (const i of interdits) {\n    if (minuscules.includes(i.valeur)) problemes.push(`${item.json.nom} → ${i.nom}`);\n  }\n  for (const s of SUSPECTS) {\n    if (s.motif.test(texte)) problemes.push(`${item.json.nom} → ${s.nom}`);\n  }\n}\n\nif (problemes.length > 0) {\n  throw new Error('⛔ PUBLICATION BLOQUÉE. Secret trouvé : ' + problemes.join(' ; '));\n}\n\nreturn copies.map(item => ({\n  json: { nom: item.json.nom, controle: 'OK', propre: item.json.propre }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        352
+      ],
+      "id": "b2c57f4e-a6fe-477c-8817-b52481ea304f",
+      "name": "Check for secrets"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst CHAMPS = ['id', 'name', 'nodes', 'connections', 'settings', 'nodeGroups'];\n\nconst REGLES = [\n  { nom: 'e-mail',         motif: /[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g,       par: 'vous@example.com' },\n  { nom: 'Healthchecks',   motif: /hc-ping\\.com\\/[^\\s\"'`<>{}]+/g,      par: 'hc-ping.com/VOTRE-UUID-HEALTHCHECKS' },\n  { nom: 'token Telegram', motif: /\\d{8,12}:[\\w-]{30,}/g,              par: 'VOTRE_TOKEN_TELEGRAM' },\n  { nom: 'clé Google',     motif: /AIza[\\w-]{30,}/g,                   par: 'VOTRE_CLE_GOOGLE' },\n  { nom: 'clé n8n',        motif: /eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+/g,        par: 'VOTRE_CLE_API' },\n];\n\nfunction nettoyer(valeur, cle, compte) {\n  if (cle === 'chatId' && valeur && !String(valeur).startsWith('={{')) {\n    compte['Chat ID'] = (compte['Chat ID'] || 0) + 1;\n    return 'VOTRE_CHAT_ID';\n  }\n  if (typeof valeur === 'string') {\n    for (const r of REGLES) {\n      valeur = valeur.replace(r.motif, () => {\n        compte[r.nom] = (compte[r.nom] || 0) + 1;\n        return r.par;\n      });\n    }\n    return valeur;\n  }\n  if (Array.isArray(valeur)) return valeur.map(v => nettoyer(v, '', compte));\n  if (valeur && typeof valeur === 'object') {\n    return Object.fromEntries(\n      Object.entries(valeur).map(([k, v]) => [k, nettoyer(v, k, compte)])\n    );\n  }\n  return valeur;\n}\n\nreturn $('Get workflow').all().map(item => {\n  const compte = {};\n  const propre = {};\n  for (const champ of CHAMPS) {\n    if (item.json[champ] !== undefined) {\n      propre[champ] = nettoyer(item.json[champ], champ, compte);\n    }\n  }\n  propre.pinData = {};\n  return { json: { nom: item.json.name, remplacements: compte, propre } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        80
+      ],
+      "id": "5d40cb7c-ee65-44ec-b9da-bec1028493d8",
+      "name": "Clean workflow"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/brut/liste-noire.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        352
+      ],
+      "id": "1e57452a-2c9d-43b4-9468-57316ddb4545",
+      "name": "Read blacklist",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        352
+      ],
+      "id": "af93dfbc-20a8-4aa5-a852-d2bfc12306fb",
+      "name": "Extract blacklist"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/depot/*/workflow.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        352
+      ],
+      "id": "8fa200d6-2f9b-48d1-8b43-42a3707a809f",
+      "name": "Read published workflows",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        352
+      ],
+      "id": "5f10173b-83f0-4cef-b718-f8e70da4968f",
+      "name": "Extract published workflows"
+    },
+    {
+      "parameters": {
+        "jsCode": "const type = $('Publication form').first().json['Type de publication'];\nconst contenus = $input.all();\n\nconst publies = $('Read published workflows').all().map((item, i) => ({\n  dossier: item.binary.data.directory.split('/').pop(),\n  id: contenus[i].json.data.id,\n  nom: contenus[i].json.data.name,\n}));\n\nlet numero = Math.max(0, ...publies.map(p => parseInt(p.dossier, 10) || 0));\n\nreturn $('Check for secrets').all().map(item => {\n  const { nom, propre } = item.json;\n  const existant = publies.find(p => p.id && p.id === propre.id)\n                ?? publies.find(p => p.nom === nom);\n\n  if (type === 'Nouveau workflow' && existant) {\n    throw new Error(`« ${nom} » est déjà dans ${existant.dossier} : choisis « Mise à jour »`);\n  }\n  if (type === 'Mise à jour' && !existant) {\n    throw new Error(`« ${nom} » n'est pas encore publié : choisis « Nouveau workflow »`);\n  }\n\n  let dossier = existant?.dossier;\n  if (!dossier) {\n    numero++;\n    const nomSimple = nom.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');\n    dossier = `${String(numero).padStart(2, '0')}-${nomSimple}`;\n  }\n  return { json: { nom, type, dossier, propre } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        352
+      ],
+      "id": "efc839c9-82ad-42a8-ac2e-7c42079deae7",
+      "name": "Assign folders"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst nouveaux = items.filter(i => i.json.type === 'Nouveau workflow');\n\nconst lignes = items.map(i => `• ${i.json.nom} → ${i.json.dossier}`);\n\nif (nouveaux.length > 0) {\n  lignes.push('AVANT de valider, colle cette commande dans PowerShell :');\n  lignes.push('docker exec n8n mkdir -p '\n    + nouveaux.map(i => `/files/depot/${i.json.dossier}`).join(' '));\n} else {\n  lignes.push('Aucun dossier à créer.');\n}\n\nreturn [{ json: { message: lignes.join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        352
+      ],
+      "id": "94976da9-b593-4c5f-ba1d-69413415cdd3",
+      "name": "Build confirmation"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Confirmation",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Écrire les fichiers"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formDescription": "={{ $json.message }}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        352
+      ],
+      "id": "26661569-d4e6-4b61-a051-4cce66ad93a6",
+      "name": "Confirm writing",
+      "webhookId": "10619d82-945a-4991-8aa5-b0ee2e14d35c"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Assign folders').all().map(item => {\n  const { nom, dossier, propre } = item.json;\n  const { name, nodes, pinData, connections, settings, nodeGroups, id } = propre;\n  const contenu = JSON.stringify(\n    { name, nodes, pinData, connections, settings, nodeGroups, id }, null, 2\n  );\n  return {\n    json: { nom, dossier, chemin: `/files/depot/${dossier}/workflow.json` },\n    binary: {\n      data: {\n        data: Buffer.from(contenu, 'utf8').toString('base64'),\n        mimeType: 'application/json',\n        fileName: 'workflow.json',\n      },\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        592
+      ],
+      "id": "712ca499-952b-4483-8d0a-167f5a59b62a",
+      "name": "Create files"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.chemin }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        592
+      ],
+      "id": "6db0d426-b551-48c1-b18b-8bf1324fa634",
+      "name": "Write to repo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Publication form": {
+      "main": [
+        [
+          {
+            "node": "List workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List workflows": {
+      "main": [
+        [
+          {
+            "node": "Build dropdown list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build dropdown list": {
+      "main": [
+        [
+          {
+            "node": "Select workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select workflows": {
+      "main": [
+        [
+          {
+            "node": "Split selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split selection": {
+      "main": [
+        [
+          {
+            "node": "Get workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get workflow": {
+      "main": [
+        [
+          {
+            "node": "Convert to Json file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to Json file": {
+      "main": [
+        [
+          {
+            "node": "Save raw backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save raw backup": {
+      "main": [
+        [
+          {
+            "node": "Clean workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for secrets": {
+      "main": [
+        [
+          {
+            "node": "Read published workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean workflow": {
+      "main": [
+        [
+          {
+            "node": "Read blacklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read blacklist": {
+      "main": [
+        [
+          {
+            "node": "Extract blacklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract blacklist": {
+      "main": [
+        [
+          {
+            "node": "Check for secrets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read published workflows": {
+      "main": [
+        [
+          {
+            "node": "Extract published workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract published workflows": {
+      "main": [
+        [
+          {
+            "node": "Assign folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign folders": {
+      "main": [
+        [
+          {
+            "node": "Build confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build confirmation": {
+      "main": [
+        [
+          {
+            "node": "Confirm writing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm writing": {
+      "main": [
+        [
+          {
+            "node": "Create files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create files": {
+      "main": [
+        [
+          {
+            "node": "Write to repo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "id": "z0lu0hlzKShlo0qa"
+}
