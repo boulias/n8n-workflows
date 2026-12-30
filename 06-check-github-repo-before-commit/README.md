@@ -24,7 +24,7 @@ flowchart LR
 
 1. It reads the **blacklist**, a private file containing your real values.
 2. It reads the `.md`, `.json`, `.txt`, `.yml` and `.yaml` files of the repository.
-3. On each line, it looks for the blacklist values and for known formats: email address, Healthchecks URL, Telegram token, Google, n8n and GitHub keys, Bearer token.
+3. On each line, it looks for the blacklist values and for known formats: email address, Healthchecks URL, Telegram token, Google, n8n and GitHub keys, `sk-` API keys, Bearer token.
 4. It shows one line per problem, with the name of the secret but never its value. If all is well, it shows the number of files checked.
 
 ## The nodes

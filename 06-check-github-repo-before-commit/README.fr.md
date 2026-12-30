@@ -24,7 +24,7 @@ flowchart LR
 
 1. Il lit la **liste noire**, un fichier privé qui contient vos vraies valeurs.
 2. Il lit les fichiers `.md`, `.json`, `.txt`, `.yml` et `.yaml` du dépôt.
-3. Sur chaque ligne, il cherche les valeurs de la liste noire et des formes connues : adresse e-mail, URL Healthchecks, token Telegram, clés Google, n8n et GitHub, jeton Bearer.
+3. Sur chaque ligne, il cherche les valeurs de la liste noire et des formes connues : adresse e-mail, URL Healthchecks, token Telegram, clés Google, n8n et GitHub, clés API en `sk-`, jeton Bearer.
 4. Il affiche une ligne par problème, avec le nom du secret mais jamais sa valeur. Si tout va bien, il affiche le nombre de fichiers contrôlés.
 
 ## Les nœuds
